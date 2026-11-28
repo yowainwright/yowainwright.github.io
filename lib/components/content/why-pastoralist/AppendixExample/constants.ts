@@ -19,7 +19,7 @@ export const STEPS = [
   {
     title: "Ledger",
     anchor: "Security vulnerability CVE-2021-23337",
-    note: "The ledger tracks details for the override, such as security findings and context supplied by a maintainer.",
+    note: "The reason field names the exact vulnerability that prompted this lodash override, CVE-2021-23337.",
     lines: [9, 10, 11, 12, 13],
   },
   {

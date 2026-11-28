@@ -92,7 +92,7 @@ test("reuses Mermaid metadata without rendering and restores a missing SVG", asy
   render.mockResolvedValue([{ status: "fulfilled", value: {
     svg: '<svg id="diagram"></svg>', id: "diagram", width: 100, height: 50,
   } }]);
-  const transform = remarkMermaidAssets();
+  const transform = remarkMermaidAssets({ postSlug: "test-post" });
   const first = diagramTree();
   await transform(first);
   const second = diagramTree();
@@ -100,15 +100,24 @@ test("reuses Mermaid metadata without rendering and restores a missing SVG", asy
   expect(second).toEqual(first);
   expect(render).toHaveBeenCalledTimes(1);
   const serialized = JSON.stringify(first);
-  const asset = serialized.match(/\/assets\/mermaid\/[a-f0-9]+\.svg/)?.[0];
-  expect(asset).toBeDefined();
-  const file = path.join(directory, "public", asset!);
+  const asset = "/assets/mermaid/test-post/diagram-1-light.svg";
+  expect(serialized).toContain(asset);
+  const file = path.join(directory, "public", asset);
   rmSync(file);
   const third = diagramTree();
   await transform(third);
   expect(third).toEqual(first);
   expect(readFileSync(file, "utf8")).toContain("<svg");
   expect(render).toHaveBeenCalledTimes(1);
+  writeFileSync(path.join(directory, "pnpm-lock.yaml"), "unrelated change");
+  const rebuilt = diagramTree();
+  await transform(rebuilt);
+  expect(rebuilt).toEqual(first);
+  expect(render).toHaveBeenCalledTimes(2);
+  writeFileSync(file, "stale diagram");
+  expect(hasDiagramAssets(serialized)).toBe(false);
+  await transform(diagramTree());
+  expect(hasDiagramAssets(serialized)).toBe(true);
 });
 
 function diagramTree(): Root {
