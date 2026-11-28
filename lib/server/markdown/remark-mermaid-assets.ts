@@ -1,5 +1,6 @@
-import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   createMermaidRenderer,
@@ -10,7 +11,7 @@ import {
 import type { Code, Image, Link, Paragraph, Parent, Root } from "mdast";
 import type { Node } from "unist";
 import { getMermaidThemeCss } from "./mermaid-theme";
-import { getBuildCacheKey, isRecord, withBuildCache } from "./build-cache";
+import { getSvgVersion, isRecord, withBuildCache } from "./build-cache";
 
 const PUBLIC_ASSET_PATH = "/assets/mermaid";
 const MERMAID_CONFIG = {
@@ -65,10 +66,16 @@ const getMermaidInstances = (parent: Parent): MermaidInstance[] =>
     return directInstances.concat(nestedInstances);
   });
 
-const getAssetName = (source: string, themeCss: string) => {
-  const input = JSON.stringify([source, MERMAID_CONFIG, themeCss]);
-  const hash = getBuildCacheKey("mermaid-svg", input).slice(0, 16);
-  return `${hash}.svg`;
+const getAssetNames = (postSlug: string, instances: MermaidInstance[]) => {
+  const names = instances.map(({ node }, index) =>
+    node.meta?.match(/(?:^|\s)name=(\S+)/)?.[1] ?? `diagram-${index + 1}`);
+  const validName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const validNames = names.concat(postSlug).every((name) => validName.test(name));
+  if (!validNames) {
+    throw new Error("Use lowercase letters, numbers and hyphens for Mermaid asset names");
+  }
+  if (new Set(names).size !== names.length) throw new Error(`Duplicate Mermaid name in ${postSlug}`);
+  return names;
 };
 
 const getAltText = (result: RenderResult) =>
@@ -124,32 +131,37 @@ const getRenderResult = (result: PromiseSettledResult<RenderResult>, index: numb
 };
 
 const writeDiagramAsset = async (
-  assetDirectory: string,
-  source: string,
+  assetUrl: string,
   result: RenderResult,
   themeCss: string,
 ) => {
-  const assetName = getAssetName(source, themeCss);
-  const assetPath = path.join(assetDirectory, assetName);
-  const assetUrl = `${PUBLIC_ASSET_PATH}/${assetName}`;
-  if (existsSync(assetPath)) return assetUrl;
+  const assetPath = path.join(process.cwd(), "public", assetUrl);
   const svg = result.svg.replace("</svg>", `<style>${themeCss}</style></svg>`);
-  await writeFile(assetPath, svg, "utf8");
-  return assetUrl;
+  const url = `${assetUrl}?v=${getSvgVersion(svg)}`;
+  const unchanged = existsSync(assetPath) && readFileSync(assetPath, "utf8") === svg;
+  if (unchanged) return url;
+  const temporary = `${assetPath}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, svg, "utf8");
+    await rename(temporary, assetPath);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+  return url;
 };
 
 const writeDiagramAssets = (
-  assetDirectory: string,
-  sources: string[],
+  publicDirectory: string,
+  names: string[],
   results: RenderResult[],
   themeCss: { light: string; dark: string },
 ) =>
   Promise.all(
     results.map(async (renderResult, index) => {
-      const source = sources[index] || "";
+      const asset = `${publicDirectory}/${names[index]}`;
       const [light, dark] = await Promise.all([
-        writeDiagramAsset(assetDirectory, source, renderResult, themeCss.light),
-        writeDiagramAsset(assetDirectory, source, renderResult, themeCss.dark),
+        writeDiagramAsset(`${asset}-light.svg`, renderResult, themeCss.light),
+        writeDiagramAsset(`${asset}-dark.svg`, renderResult, themeCss.dark),
       ]);
       return createDiagramNode(light, dark, renderResult);
     }),
@@ -163,10 +175,11 @@ const replaceDiagramNodes = (instances: MermaidInstance[], diagrams: Paragraph[]
   });
 };
 
-const renderMermaidAssets = async (tree: Root, render: MermaidRenderer) => {
+const renderMermaidAssets = async (tree: Root, render: MermaidRenderer, postSlug: string) => {
   const instances = getMermaidInstances(tree);
   if (instances.length === 0) return;
 
+  const names = getAssetNames(postSlug, instances);
   const sources = instances.map(({ node }) => node.value);
   const light = getMermaidThemeCss("light");
   const dark = getMermaidThemeCss("dark");
@@ -176,15 +189,15 @@ const renderMermaidAssets = async (tree: Root, render: MermaidRenderer) => {
     const rendered = await render(sources, { mermaidConfig: MERMAID_CONFIG });
     return rendered.map(getRenderResult);
   }, (value): value is RenderResult[] => isCachedRenderResults(value, sources.length));
-  const assetDirectory = path.join(process.cwd(), "public", PUBLIC_ASSET_PATH);
-  await mkdir(assetDirectory, { recursive: true });
-  const diagrams = await writeDiagramAssets(assetDirectory, sources, results, themeCss);
+  const publicDirectory = `${PUBLIC_ASSET_PATH}/${postSlug}`;
+  await mkdir(path.join(process.cwd(), "public", publicDirectory), { recursive: true });
+  const diagrams = await writeDiagramAssets(publicDirectory, names, results, themeCss);
   replaceDiagramNodes(instances, diagrams);
 };
 
-export const remarkMermaidAssets = (options: CreateMermaidRendererOptions = {}) => {
+export const remarkMermaidAssets = ({ postSlug, ...options }: CreateMermaidRendererOptions & { postSlug: string }) => {
   const render = createMermaidRenderer(options);
-  return (tree: Root) => renderMermaidAssets(tree, render);
+  return (tree: Root) => renderMermaidAssets(tree, render, postSlug);
 };
 
 function isCachedRenderResults(value: unknown, count: number): value is RenderResult[] {

@@ -31,8 +31,19 @@ export function getBuildCacheKey(kind: string, input: string) {
 }
 
 export function hasDiagramAssets(compiledSource: string) {
-  const assets = compiledSource.match(/\/assets\/mermaid\/[a-f0-9]+\.svg/g) || [];
-  return assets.every((asset) => existsSync(path.join(process.cwd(), "public", asset)));
+  const assets = compiledSource.match(/\/assets\/mermaid\/[\w/-]+\.svg(?:\?v=[a-f0-9]+)?/g) || [];
+  return Array.from(new Set(assets)).every((url) => {
+    const [asset, version] = url.split("?v=");
+    const file = path.join(process.cwd(), "public", asset);
+    if (!existsSync(file)) return false;
+    if (!version) return true;
+    const actualVersion = getSvgVersion(readFileSync(file));
+    return actualVersion === version;
+  });
+}
+
+export function getSvgVersion(svg: string | Buffer) {
+  return createHash("sha256").update(svg).digest("hex").slice(0, 16);
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

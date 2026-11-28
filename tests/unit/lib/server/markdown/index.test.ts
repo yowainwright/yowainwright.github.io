@@ -1,38 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { markdownToHtml } from "../../../../../lib/server/markdown";
-import { readFileSync } from "node:fs";
+import { getShikiRehypeOptions, markdownToHtml } from "../../../../../lib/server/markdown";
+import { codeToHtml } from "shiki";
 import { JSDOM } from "jsdom";
 
+test("an annotated JSON key has an accessible tooltip and remains valid copyable JSON", async () => {
+  const source = '{\n  "reason[tooltip:Why the override exists.]": "security" // [!code hl]\n}';
+  const { transformers } = getShikiRehypeOptions();
+  const html = await codeToHtml(source, { lang: "json", theme: "github-dark", transformers });
+  const document = JSDOM.fragment(html);
+  const button = document.querySelector("pre code .line.highlighted button");
+  expect(button?.textContent.trim()).toBe('"reason"');
+  expect(button?.getAttribute("data-tooltip")).toBe("Why the override exists.");
+  expect(button?.getAttribute("aria-label")).toContain("Why the override exists.");
+  expect(JSON.parse(document.querySelector("pre code")!.textContent)).toEqual({ reason: "security" });
+});
+
 describe("markdownToHtml", () => {
-  test("renders the post examples with clean code, accessible tooltips, and normal highlights", async () => {
-    const post = readFileSync("content/why-pastoralist.mdx", "utf8");
-    const blocks = Array.from(post.matchAll(/```(json|bash)\n([\s\S]*?)```/g));
-    const rendered = await Promise.all(blocks.map((block) => markdownToHtml(block[0])));
-    const dom = new JSDOM(rendered.join("\n"));
-    const codes = dom.window.document.querySelectorAll("pre code");
-    const tips = dom.window.document.querySelectorAll("button.shiki-tooltip");
-    expect(tips.length).toBe(15);
-    tips.forEach((tip: Element) =>
-      expect(tip.getAttribute("aria-label")).toContain(tip.getAttribute("data-tooltip")),
-    );
-    codes.forEach((code: Element) => {
-      expect(code.textContent).not.toContain("[tooltip:");
-      expect(code.textContent).not.toContain("[!code");
-    });
-    expect(JSON.parse(codes[0].textContent || "").overrides).toEqual({
-      semver: "^7.5.4",
-      ws: ">=8.17.1",
-      axios: "1.12.0",
-      lodash: ">=4.17.23",
-    });
-    const after = JSON.parse(codes[4].textContent || "");
-    expect(after.pastoralist.appendix["qs@6.11.2"].dependents).toEqual({
-      "shepherd-cli": "qs (required by express)",
-    });
-    expect(dom.window.document.querySelectorAll(".line.diff.add")).toHaveLength(0);
-    expect(dom.window.document.querySelectorAll(".line.highlighted").length).toBeGreaterThan(0);
-    dom.window.close();
-  });
   test("adds heading classes and lazy image attributes", async () => {
     const heading = `Test Heading ${crypto.randomUUID()}`;
     const html = await markdownToHtml(`

@@ -205,7 +205,7 @@ export const buildPostStaticProps = async (
         remarkPlugins: [
           remarkGfm,
           remarkMdxTableTitles,
-          [remarkMermaidAssets, { launchOptions: getMermaidLaunchOptions() }],
+          [remarkMermaidAssets, { postSlug: slug, launchOptions: getMermaidLaunchOptions() }],
         ],
         rehypePlugins: [
           rehypeSlug,
@@ -225,7 +225,8 @@ export const buildPostStaticProps = async (
         ],
       },
     });
-    const mdxSource = await withBuildCache("mdx", source, compile, isCachedMdxSource);
+    const input = JSON.stringify([slug, source]);
+    const mdxSource = await withBuildCache("mdx", input, compile, isCachedMdxSource);
 
     return {
       props: Object.assign({}, data, {

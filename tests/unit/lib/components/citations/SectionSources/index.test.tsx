@@ -82,8 +82,10 @@ describe("SectionSources", () => {
         const dark = image.getAttribute("data-dark-src");
         expect(dark).not.toBe(light);
         expect(image.closest("a")?.getAttribute("data-dark-href")).toBe(dark);
-        expect(readFileSync(`public${light}`, "utf8")).toContain("--diagram-text: #000000");
-        expect(readFileSync(`public${dark}`, "utf8")).toContain("--diagram-text: #ffffff");
+          const lightPath = new URL(light!, "https://jeffry.in").pathname;
+          const darkPath = new URL(dark!, "https://jeffry.in").pathname;
+          expect(readFileSync(`public${lightPath}`, "utf8")).toContain("--diagram-text: #000000");
+          expect(readFileSync(`public${darkPath}`, "utf8")).toContain("--diagram-text: #ffffff");
       });
     }
     dom.window.close();

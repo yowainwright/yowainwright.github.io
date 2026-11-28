@@ -137,7 +137,7 @@ Pastoralist trackes each override. It investigates it to understand the dependen
           "async": "^3.2.0"
         },
         "ledger[tooltip:Tracking details for this override. Security findings or a maintainer can supply additional context.]": {
-          "reason": "Security vulnerability CVE-2021-23337",
+          "reason[tooltip:CVE-2021-23337 identifies the vulnerability that prompted this lodash override.]": "Security vulnerability CVE-2021-23337",
           "severity": "high",
           "addedDate[tooltip:When Pastoralist first recorded this override. The override itself may be older.]": "2025-01-15T00:00:00.000Z"
         }
@@ -149,7 +149,9 @@ Pastoralist trackes each override. It investigates it to understand the dependen
 
 </AppendixExample>
 
-The appendix records _why_ an override is there, _what_ depends on it, and _when_ Pastoralist first recorded it.
+Why keep the reason in `package.json`? In this example, the ledger records the exact CVE that prompted the `lodash` override, `CVE-2021-23337`. It's the same for everyone. A teammate opening the file and an agent starting a fresh session can both read that entry. Pastoralist tracks the override without an AI call.
+
+Say we remove Express a few months later. The CVE still explains why we added the override. Do we still need it? In the example above, `async` also depends on `lodash`. Pastoralist can check the dependency tree again and flag the override when nothing in the tree matches it anymore.
 
 ### 2. Scan: Check Security and Usage
 
@@ -163,6 +165,18 @@ It also supports patches you add yourself. Interactive mode lets you choose whic
 
 Pastoralist updates its appendix and overrides object based on dependency context, security findings, and usage.
 Use `--remove-unused` to remove verified unused entries from both the overrides object and the pastoralist object, then run your normal CI checks.
+
+### What would change if I ran Pastoralist?
+
+Run `npx pastoralist doctor` for a read-only report before deciding what to change. If you want to attach the results to a pull request, you can save the report as JSON. It includes the override count and the number Pastoralist found unused.[2](#source-2)
+
+```sh
+npx pastoralist doctor --outputFormat json > pastoralist-report.json
+```
+
+### What about Python?
+
+The development branch also tracks overrides in Python projects that use uv.[2](#source-2) Say your project uses `requests`, and you override `urllib3` in `pyproject.toml`. Pastoralist reads `uv.lock` to see how `urllib3` got there and records the path through `requests` in `.pastoralistrc`. This first version covers tracking existing uv overrides. The security scan and cleanup commands above apply to JavaScript projects.
 
 ---
 
@@ -230,6 +244,16 @@ npx pastoralist
 
 </BeforeAfterExample>
 
+---
+
+## Working with AI
+
+I was asked by a teammate who I've learned a great deal from, "Why wouldn't we just use AI for this"?. My response is 2 fold:
+
+1. Pastoralist automates itself. It's done out of the box once you add it to scripts, etc. It's a set it and forget it too.
+2. Pastoralist enhances AI and you ability to address issues. It shares the same inforamtion across users and agents; no extra context required.
+
+Take the `lodash` override. The ledger tells you which CVE prompted it. The latest `doctor` report tells you whether the override still matches anything in the dependency tree.
 
 ---
 
@@ -261,9 +285,9 @@ If you want more detail on overrides, reach out and I will be happy to write mor
   },
   {
     "title": "Pastoralist",
-    "description": "Source code for the override tracking, security scans, and cleanup discussed here.",
+    "description": "Source and CLI reference for override tracking, reports, security scans, cleanup, and the first Python support through uv.",
     "publication": "GitHub",
-    "url": "https://github.com/yowainwright/pastoralist"
+    "url": "https://github.com/yowainwright/pastoralist/tree/11d0a57757b687b15945b918feb99e0ccff54277#readme"
   },
   {
     "title": "Jeff Wainwright",
