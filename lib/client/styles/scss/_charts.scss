@@ -1,27 +1,10 @@
 @use "variables" as *;
 
-:root {
-  --chart-series-1: #6b7280;
-  --chart-series-2: #9ca3af;
-  --chart-series-3: #4b5563;
-  --chart-series-4: #d1d5db;
-  --chart-axis: #9ca3af;
-  --chart-grid: #e5e7eb;
-  --chart-label: #4b5563;
-  --chart-hover-fill: rgba(107, 114, 128, 0.08);
-  --chart-tooltip-border: #e5e7eb;
-}
-
+:root,
 .js-is-darkmode {
-  --chart-series-1: #d1d5db;
-  --chart-series-2: #9ca3af;
-  --chart-series-3: #f3f4f6;
-  --chart-series-4: #6b7280;
-  --chart-axis: #9ca3af;
-  --chart-grid: rgba(156, 163, 175, 0.28);
-  --chart-label: #e5e7eb;
-  --chart-hover-fill: rgba(209, 213, 219, 0.08);
-  --chart-tooltip-border: rgba(156, 163, 175, 0.35);
+  --chart-axis: color-mix(in srgb, var(--color-link-nav) 40%, transparent);
+  --chart-grid: color-mix(in srgb, var(--color-link-nav) 12%, transparent);
+  --chart-hover-fill: color-mix(in srgb, var(--color-link-nav) 8%, transparent);
 }
 
 .metrics-grid {
@@ -40,13 +23,17 @@
   }
 
   &__title {
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     font-size: 0.75rem;
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-tight);
     margin-bottom: 0.25rem;
     text-align: left;
   }
+}
+
+figure:has(> .pastoralist-study-charts) {
+  margin-inline: 0;
 }
 
 .pastoralist-study-charts {
@@ -78,7 +65,7 @@ $chart-container-padding: 20px 0;
 }
 
 .chart-title {
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   font-size: 0.75rem;
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
@@ -86,22 +73,17 @@ $chart-container-padding: 20px 0;
   text-align: left;
 }
 
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-}
-
-.chart-legend-item {
+.recharts-legend-item {
   font-size: $chart-font-size;
-  list-style-type: none;
+  margin-bottom: 0;
 }
 
-.chart-legend-icon {
-  padding-right: 2px;
+.recharts-tooltip-cursor {
+  stroke: var(--chart-axis);
+
+  &.recharts-curve {
+    fill: none;
+  }
 }
 
 .recharts-tooltip-wrapper {
@@ -109,7 +91,7 @@ $chart-container-padding: 20px 0;
     background-color: var(--color-bg-primary) !important;
     border-radius: $chart-border-radius;
     color: var(--color-text-primary);
-    border: 1px solid var(--chart-tooltip-border) !important;
+    border: 1px solid var(--chart-axis) !important;
     padding: $chart-tooltip-padding;
   }
 }

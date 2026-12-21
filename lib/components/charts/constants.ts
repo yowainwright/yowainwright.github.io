@@ -1,148 +1,47 @@
-export const CHART_COLORS = {
-  light: {
-    primary: "var(--chart-series-1)",
-    success: "var(--chart-series-2)",
-    warning: "var(--chart-series-3)",
-    danger: "var(--chart-series-4)",
-    purple: "var(--chart-series-2)",
-    pink: "var(--chart-series-3)",
-    grey: "var(--chart-series-1)",
-  },
-  dark: {
-    primary: "var(--chart-series-1)",
-    success: "var(--chart-series-2)",
-    warning: "var(--chart-series-3)",
-    danger: "var(--chart-series-4)",
-    purple: "var(--chart-series-2)",
-    pink: "var(--chart-series-3)",
-    grey: "var(--chart-series-1)",
-  },
-};
+export const CHART_ACCENT = "var(--color-link-nav)";
 
-export const CHART_SERIES_COLORS = [
-  "var(--chart-series-1)",
-  "var(--chart-series-2)",
-  "var(--chart-series-3)",
-  "var(--chart-series-4)",
-];
-
+const color = "var(--color-text-primary)";
 const fontSize = 12;
-const lineHeight = 1.8;
-const iconSize = 12;
+const container = { width: "100%", padding: "20px 0" };
+const initialDimension = { width: 800, height: 360 };
+const margin = { top: 18, right: 16, bottom: 0, left: 0 };
+const grid = { strokeDasharray: "2 4", stroke: "var(--chart-grid)" };
+const axisLine = { stroke: "var(--chart-axis)" };
+const tick = { fill: color, fontSize };
+const axis = { axisLine, tick, tickLine: axisLine, fontSize };
+const offset = -10;
+const angle = -90;
+const xLabel = { fill: color, fontSize, offset, position: "insideBottom" } as const;
+const yLabel = { fill: color, fontSize, angle, position: "insideLeft" } as const;
+const label = { fill: color, fontSize, position: "top" } as const;
+const dot = { fill: CHART_ACCENT, r: 2.25, stroke: "none" };
+const activeDot = { fill: CHART_ACCENT, stroke: "var(--color-bg-primary)" };
+const line = { type: "monotone", stroke: CHART_ACCENT, strokeWidth: 1.5, dot, activeDot } as const;
+const bar = { fill: CHART_ACCENT, maxBarSize: 60, label };
+const barCursor = { fill: "var(--chart-hover-fill)" };
 
-const containerPadding = "20px 0";
-const tooltipPadding = "4px 8px";
-const iconPaddingRight = "2px";
-
-const marginTop = 0;
-const marginRight = 0;
-const marginBottom = 0;
-const marginLeft = 0;
-
-const xLabelOffset = -10;
-const xLabelPosition = "insideBottom" as const;
-const yLabelAngle = -90;
-const yLabelPosition = "insideLeft" as const;
-
-const lineType = "monotone" as const;
-const lineStrokeWidth = 1.5;
-const lineDotRadius = 1.75;
-const lineLabelPosition = "top" as const;
-
-const barMaxSize = 60;
-
-const gridStrokeDasharray = "2 4";
-const gridStroke = "var(--chart-grid)";
-const axisStroke = "var(--chart-axis)";
-const labelColor = "var(--chart-label)";
-
-const borderRadius = "5px";
-const tooltipBorder = "1px solid var(--chart-tooltip-border)";
-
-const backgroundColor = "var(--color-bg-primary)";
-const textColor = "var(--color-text-primary)";
-
-const legendVerticalAlign = "bottom" as const;
-const initialDimension = {
-  width: 800,
-  height: 360,
+const contentStyle = {
+  backgroundColor: "var(--color-bg-primary)",
+  borderRadius: "5px",
+  color,
+  border: "1px solid var(--chart-axis)",
+  padding: "4px 8px",
+  boxShadow: "none",
 };
+const itemStyle = { color, fontSize, lineHeight: 1.8, padding: 0, margin: 0 };
+const labelStyle = { fontSize, lineHeight: 1.8, margin: 0 };
+const tooltip = { contentStyle, itemStyle, labelStyle };
 
 export const CHART_STYLES = {
-  container: {
-    width: "100%",
-    padding: containerPadding,
-  },
+  container,
   initialDimension,
-  margin: {
-    top: marginTop,
-    right: marginRight,
-    left: marginLeft,
-    bottom: marginBottom,
-  },
-  grid: {
-    strokeDasharray: gridStrokeDasharray,
-    stroke: gridStroke,
-  },
-  line: {
-    type: lineType,
-    strokeWidth: lineStrokeWidth,
-    dotRadius: lineDotRadius,
-    label: {
-      position: lineLabelPosition,
-      fontSize,
-      color: labelColor,
-    },
-  },
-  bar: {
-    maxBarSize: barMaxSize,
-  },
-  axis: {
-    color: axisStroke,
-    fontSize,
-    label: {
-      color: labelColor,
-      fontSize,
-      x: {
-        offset: xLabelOffset,
-        position: xLabelPosition,
-      },
-      y: {
-        angle: yLabelAngle,
-        position: yLabelPosition,
-      },
-    },
-  },
-  legend: {
-    verticalAlign: legendVerticalAlign,
-    iconSize,
-    item: {
-      fontSize,
-      listStyleType: "none" as const,
-    },
-    icon: {
-      paddingRight: iconPaddingRight,
-    },
-  },
-  tooltip: {
-    content: {
-      backgroundColor,
-      borderRadius,
-      color: textColor,
-      border: tooltipBorder,
-      padding: tooltipPadding,
-      boxShadow: "none",
-    },
-    item: {
-      fontSize,
-      lineHeight,
-      padding: 0,
-      margin: 0,
-    },
-    label: {
-      fontSize,
-      lineHeight,
-      margin: 0,
-    },
-  },
+  margin,
+  grid,
+  axis,
+  xLabel,
+  yLabel,
+  line,
+  bar,
+  barCursor,
+  tooltip,
 };

@@ -118,14 +118,6 @@ $radius-full: 100%;
   --color-preview-dark-bg: #0d1117;
   --color-preview-dark-text: #ffffff;
   --color-preview-dark-border: #30363d;
-
-  // Mermaid Chart Colors
-  --mermaid-node-fill: var(--color-bg-primary);
-  --mermaid-node-stroke: var(--color-border-default);
-  --mermaid-text-fill: var(--color-text-primary);
-  --mermaid-edge-stroke: var(--color-border-default);
-  --mermaid-background: var(--color-bg-primary);
-  --mermaid-border: var(--color-border-default);
 }
 
 // Dark Mode Theme
@@ -177,12 +169,14 @@ body.js-is-darkmode,
   --color-bg-inverse: #ffffff;
   --color-text-inverse: #000000;
   --color-border-inverse: #999999;
+}
 
-  // Mermaid Chart Colors
+:root,
+.js-is-darkmode {
   --mermaid-node-fill: var(--color-bg-primary);
-  --mermaid-node-stroke: var(--color-border-default);
+  --mermaid-node-stroke: var(--color-link-nav);
   --mermaid-text-fill: var(--color-text-primary);
-  --mermaid-edge-stroke: var(--color-border-default);
+  --mermaid-edge-stroke: var(--color-link-nav);
   --mermaid-background: var(--color-bg-primary);
-  --mermaid-border: var(--color-border-default);
+  --mermaid-border: var(--color-link-nav);
 }
