@@ -3,8 +3,8 @@ import { expect, test } from "playwright/test";
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route("**/*", (route) => {
     const isLocal = route.request().url().startsWith(`${baseURL}/`);
-    if (isLocal) return route.continue();
-    return route.abort();
+    const response = isLocal ? route.continue() : route.abort();
+    return response;
   });
 });
 
@@ -29,6 +29,41 @@ test("opens and searches the portal dialog", async ({ page }) => {
   await expect(page.locator('.search-result[href="/why-pastoralist/"]')).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".search-input")).toHaveCount(0);
+});
+
+test("moves only trailing links into More as the header resizes", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const nav = page.locator("#site-nav");
+  const links = nav.locator("ul").getByRole("link");
+  const more = nav.getByRole("button", { name: "More" });
+  await expect(more).toBeVisible();
+  await expect(links).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(links).toHaveText(["Projects"]);
+  await expect(links.first()).toHaveCSS("font-size", "19.2px");
+  await page.setViewportSize({ width: 500, height: 800 });
+  await expect(links).toHaveText(["Projects", "Resume"]);
+  await page.setViewportSize({ width: 540, height: 800 });
+  await expect(more).toHaveCount(0);
+  await expect(links).toHaveText(["Projects", "Resume", "Archive", "About"]);
+});
+
+test("keeps More on screen and returns keyboard focus on Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const nav = page.locator("#site-nav");
+  const more = nav.getByRole("button", { name: "More" });
+  const dropdown = nav.locator("#more-links");
+  await more.press("Enter");
+  await expect(dropdown).toBeInViewport({ ratio: 1 });
+  const links = dropdown.getByRole("link");
+  await expect(links).toHaveText(["Resume", "Archive", "About"]);
+  await page.keyboard.press("Tab");
+  await expect(links.first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await expect(dropdown).toBeHidden();
 });
 
 test("navigates without reloading the document", async ({ page }) => {
