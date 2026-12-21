@@ -10,10 +10,9 @@ import {
   Tooltip,
   ResponsiveContainer,
   Label,
-  Cell,
 } from "recharts";
 import type { BarChartProps } from "../types";
-import { CHART_SERIES_COLORS, CHART_STYLES } from "../constants";
+import { CHART_STYLES } from "../constants";
 
 export const BarChart = ({
   data,
@@ -23,80 +22,27 @@ export const BarChart = ({
   title,
   yDomain,
 }: BarChartProps) => {
-  const hasData = data && data.length > 0;
-  const chartData = hasData ? data[0].data || [] : [];
-  const containerStyle = Object.assign({}, CHART_STYLES.container, { height });
+  const chartData = data?.[0]?.data ?? [];
+  const barName = secondaryLabel || data?.[0]?.label;
+  const { container, initialDimension, margin, axis, grid, bar, barCursor, tooltip } = CHART_STYLES;
+  const containerStyle = Object.assign({}, container, { height });
+  const xLabel = primaryLabel && <Label {...CHART_STYLES.xLabel} value={primaryLabel} />;
+  const yLabel = secondaryLabel && <Label {...CHART_STYLES.yLabel} value={secondaryLabel} />;
 
   return (
     <div className="post__chart" style={containerStyle}>
       {title && <div className="chart-title">{title}</div>}
-      <ResponsiveContainer
-        width="100%"
-        height="100%"
-        initialDimension={CHART_STYLES.initialDimension}
-      >
-        <RechartsBarChart data={chartData} margin={CHART_STYLES.margin}>
-          <CartesianGrid
-            stroke={CHART_STYLES.grid.stroke}
-            strokeDasharray={CHART_STYLES.grid.strokeDasharray}
-            vertical={false}
-          />
-          <XAxis
-            axisLine={{ stroke: CHART_STYLES.axis.color }}
-            dataKey="primary"
-            fontSize={CHART_STYLES.axis.fontSize}
-            tick={{ fill: CHART_STYLES.axis.color }}
-            tickLine={{ stroke: CHART_STYLES.axis.color }}
-          >
-            {primaryLabel && (
-              <Label
-                fill={CHART_STYLES.axis.label.color}
-                fontSize={CHART_STYLES.axis.label.fontSize}
-                value={primaryLabel}
-                offset={CHART_STYLES.axis.label.x.offset}
-                position={CHART_STYLES.axis.label.x.position}
-              />
-            )}
+      <ResponsiveContainer width="100%" height="100%" initialDimension={initialDimension}>
+        <RechartsBarChart data={chartData} margin={margin}>
+          <CartesianGrid {...grid} vertical={false} />
+          <XAxis {...axis} dataKey="primary">
+            {xLabel}
           </XAxis>
-          <YAxis
-            axisLine={{ stroke: CHART_STYLES.axis.color }}
-            domain={yDomain}
-            fontSize={CHART_STYLES.axis.fontSize}
-            tick={{ fill: CHART_STYLES.axis.color }}
-            tickLine={{ stroke: CHART_STYLES.axis.color }}
-          >
-            {secondaryLabel && (
-              <Label
-                angle={CHART_STYLES.axis.label.y.angle}
-                fill={CHART_STYLES.axis.label.color}
-                fontSize={CHART_STYLES.axis.label.fontSize}
-                position={CHART_STYLES.axis.label.y.position}
-                value={secondaryLabel}
-              />
-            )}
+          <YAxis {...axis} domain={yDomain}>
+            {yLabel}
           </YAxis>
-          <Tooltip
-            cursor={{ fill: "var(--chart-hover-fill)" }}
-            contentStyle={CHART_STYLES.tooltip.content}
-            itemStyle={CHART_STYLES.tooltip.item}
-            labelStyle={CHART_STYLES.tooltip.label}
-          />
-          <Bar
-            dataKey="secondary"
-            maxBarSize={CHART_STYLES.bar.maxBarSize}
-            label={{
-              position: "top",
-              fontSize: CHART_STYLES.line.label.fontSize,
-              fill: CHART_STYLES.line.label.color,
-            }}
-          >
-            {chartData.map((entry, index) => (
-              <Cell
-                key={`cell-${index}-${entry.primary}`}
-                fill={CHART_SERIES_COLORS[index % CHART_SERIES_COLORS.length]}
-              />
-            ))}
-          </Bar>
+          <Tooltip {...tooltip} cursor={barCursor} />
+          <Bar {...bar} dataKey="secondary" name={barName} />
         </RechartsBarChart>
       </ResponsiveContainer>
     </div>

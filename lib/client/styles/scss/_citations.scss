@@ -6,16 +6,6 @@
   font-size: 0.7em;
   vertical-align: super;
   line-height: 0;
-
-  &__link {
-    text-decoration: none;
-    color: var(--color-link-primary);
-
-    &:hover {
-      color: var(--color-link-hover);
-      text-decoration: underline;
-    }
-  }
 }
 
 .sources {
@@ -57,13 +47,6 @@
     display: block;
     font-weight: var(--font-weight-medium);
     overflow-wrap: anywhere;
-    color: var(--color-link-primary);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--color-link-hover);
-      text-decoration: underline;
-    }
   }
 
   p.sources__metadata,

@@ -7,8 +7,8 @@ export function getMermaidThemeCss(theme: "light" | "dark") {
   const [light, dark] = stylesheet.split("// Dark Mode Theme");
   const palette = theme === "dark" ? dark : light;
   const colors = getThemeColors(palette);
-  return `
-    :root { ${colors} }
+  const css = `
+    :root { ${colors} background-color: var(--diagram-background); }
     text, tspan, .nodeLabel, .nodeLabel *, .label, .label *,
     .edgeLabel, .edgeLabel *, .messageText, .noteText {
       color: var(--diagram-text) !important;
@@ -17,7 +17,7 @@ export function getMermaidThemeCss(theme: "light" | "dark") {
     .node rect, .node circle, .node ellipse, .node polygon, .node path,
     rect.actor, .actor rect, .labelBox, .note,
     .activation0, .activation1, .activation2, .cluster rect {
-      fill: var(--diagram-surface) !important;
+      fill: var(--diagram-background) !important;
       stroke: var(--diagram-line) !important;
     }
     .flowchart-link, .edgePath path, .messageLine0, .messageLine1,
@@ -35,15 +35,15 @@ export function getMermaidThemeCss(theme: "light" | "dark") {
       background: var(--diagram-background) !important;
     }
   `;
+  return css;
 }
 
 function getThemeColors(stylesheet: string) {
   const text = getColor(stylesheet, "color-text-primary");
-  const line = getColor(stylesheet, "color-text-secondary");
-  const surface = getColor(stylesheet, "color-bg-secondary");
+  const line = getColor(stylesheet, "color-link-nav");
   const background = getColor(stylesheet, "color-bg-primary");
-  return `--diagram-text: ${text}; --diagram-line: ${line};
-    --diagram-surface: ${surface}; --diagram-background: ${background};`;
+  const colors = `--diagram-text: ${text}; --diagram-line: ${line}; --diagram-background: ${background};`;
+  return colors;
 }
 
 function getColor(stylesheet: string, name: string) {

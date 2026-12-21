@@ -10,12 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_SERIES_COLORS, CHART_STYLES } from "../../../charts/constants";
-import { pastoralistCleanupMetrics } from "./constants";
-
-const unusedColor = CHART_SERIES_COLORS[0];
-const overrideColor = CHART_SERIES_COLORS[1];
-const studyData = pastoralistCleanupMetrics;
+import { CHART_ACCENT, CHART_STYLES } from "../../../charts/constants";
+import { pastoralistCleanupMetrics, type PastoralistCleanupMetric } from "./constants";
 
 export const PastoralistStudyCharts = () => (
   <div className="pastoralist-study-charts">
@@ -25,7 +21,7 @@ export const PastoralistStudyCharts = () => (
 );
 
 function StudyChart() {
-  const margin = { top: 4, right: 36, bottom: 20, left: 4 };
+  const margin = { top: 4, right: 54, bottom: 20, left: 4 };
   return (
     <div className="pastoralist-study-charts__chart">
       <ResponsiveContainer
@@ -33,13 +29,12 @@ function StudyChart() {
         height="100%"
         initialDimension={CHART_STYLES.initialDimension}
       >
-        <RechartsBarChart data={studyData} layout="vertical" margin={margin}>
+        <RechartsBarChart data={pastoralistCleanupMetrics} layout="vertical" margin={margin}>
           <CartesianGrid
             xAxisId="overrides"
             yAxisId="unused"
             horizontal={false}
-            stroke={CHART_STYLES.grid.stroke}
-            strokeDasharray={CHART_STYLES.grid.strokeDasharray}
+            {...CHART_STYLES.grid}
           />
           <StudyAxes />
           <StudyBars />
@@ -50,37 +45,30 @@ function StudyChart() {
 }
 
 function StudyAxes() {
-  const axis = {
-    type: "number" as const,
-    allowDecimals: false,
-    height: 40,
-    fontSize: CHART_STYLES.axis.fontSize,
-  };
-  const overridesTick = { fill: overrideColor };
-  const projectTick = { fill: "var(--color-text-primary)", fontSize: 12 };
-  const overridesLabel = {
+  const { axis } = CHART_STYLES;
+  const label = {
     value: "Total overrides",
-    position: "bottom" as const,
-    offset: 10,
-    fill: overrideColor,
-    fontSize: 12,
-  };
+    position: "bottom",
+    offset: 4,
+  } as const;
+  const overridesLabel = Object.assign({}, axis.tick, label);
   return (
     <>
       <XAxis
         {...axis}
         xAxisId="overrides"
-        tick={overridesTick}
-        stroke={overrideColor}
+        type="number"
+        allowDecimals={false}
+        height={40}
         label={overridesLabel}
       />
       <YAxis
         yAxisId="unused"
         type="category"
         dataKey="project"
-        width={140}
+        width="auto"
         interval={0}
-        tick={projectTick}
+        tick={axis.tick}
         tickLine={false}
         axisLine={false}
       />
@@ -98,40 +86,29 @@ function StudyBars() {
         name="Total overrides"
         xAxisId="overrides"
         yAxisId="overrides"
-        fill={overrideColor}
-        fillOpacity={0.25}
+        fill={CHART_ACCENT}
+        fillOpacity={0.2}
         barSize={22}
         isAnimationActive={false}
-      />
+      >
+        <LabelList dataKey={formatCount} position="right" {...CHART_STYLES.axis.tick} />
+      </Bar>
       <Bar
         className="study-unused"
         dataKey="unused"
         name="Unused overrides"
         xAxisId="overrides"
         yAxisId="unused"
-        fill={unusedColor}
+        fill={CHART_ACCENT}
         barSize={12}
         minPointSize={2}
         isAnimationActive={false}
-      >
-        <LabelList
-          dataKey="unused"
-          position="right"
-          formatter={formatLabelValue}
-          fill={CHART_STYLES.line.label.color}
-          fontSize={CHART_STYLES.line.label.fontSize}
-        />
-      </Bar>
+      />
     </>
   );
 }
 
-function formatLabelValue(value: React.ReactNode) {
-  if (typeof value === "number") return formatNumber(value);
-  if (typeof value === "string") return formatNumber(value);
-  return "";
-}
-
-function formatNumber(value: number | string) {
-  return Number(value).toLocaleString();
+function formatCount({ unused, overrides }: PastoralistCleanupMetric) {
+  const count = `${unused}\u00a0of\u00a0${overrides}`;
+  return count;
 }
