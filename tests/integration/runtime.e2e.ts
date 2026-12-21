@@ -113,3 +113,62 @@ test("renders charts and code-copy portals in MDX", async ({ page }) => {
   await expect(page.locator(".post__content h2[id]").first()).toBeAttached();
   await expect(page.locator(".post__giscus")).toHaveCount(1);
 });
+
+test("places walkthrough tabs flush against the code and matches its text", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/why-pastoralist/");
+  const walk = page.locator('.scrolly-code[aria-label="Why Are These Overrides Here?"]');
+  const line = walk.locator(".line").first();
+  const step = walk.getByRole("button", { name: "axios", exact: true });
+  const size = await line.evaluate((element) => getComputedStyle(element).fontSize);
+  const family = await line.evaluate((element) => getComputedStyle(element).fontFamily);
+  await expect(step).toHaveCSS("font-size", size);
+  await expect(step).toHaveCSS("font-family", family);
+  const content = walk.locator(".scrolly-code__content");
+  const tabRight = await step.evaluate((tab) => tab.getBoundingClientRect().right);
+  const codeLeft = await content.evaluate((block) => block.getBoundingClientRect().left);
+  expect(tabRight).toBe(codeLeft);
+  await step.click();
+  await expect(step).toHaveAttribute("aria-pressed", "true");
+  await expect(walk.locator(".scrolly-code-highlight")).toContainText("axios");
+});
+
+test("switches the bar chart, tooltip and Mermaid image with the page theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/expensive-ai/");
+  const chart = page.locator(".post__chart").filter({ hasText: "Approximate Cost Per Query" });
+  const bar = chart.locator(".recharts-bar-rectangle path").first();
+  const diagram = page.locator("img.mermaid-diagram").first();
+  await expect(diagram).toHaveAttribute("src", /-light\.svg/);
+  await expect(bar).toBeAttached();
+  const light = await bar.evaluate((element) => getComputedStyle(element).fill);
+  await page.getByTitle("Toggle Darkmode").click();
+  await expect(diagram).toHaveAttribute("src", /-dark\.svg/);
+  await expect(bar).not.toHaveCSS("fill", light);
+  await chart.hover();
+  const value = chart.locator(".recharts-tooltip-item").first();
+  await expect(value).toBeVisible();
+  const text = await chart.evaluate((element) => getComputedStyle(element).color);
+  await expect(value).toHaveCSS("color", text);
+});
+
+test("distinguishes lines by pattern and matches each legend key", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/us-swe-economy-2025/");
+  const chart = page.locator(".post__chart").filter({ hasText: "Eastern Europe" });
+  const lines = chart.locator(".recharts-line-curve");
+  const keys = chart.locator(".recharts-legend-icon");
+  await expect(lines).toHaveCount(3);
+  await expect(keys).toHaveCount(3);
+  const colors = await lines.evaluateAll((curves) =>
+    curves.map((curve) => getComputedStyle(curve).stroke),
+  );
+  expect(new Set(colors).size).toBe(1);
+  const patterns = await keys.evaluateAll((icons) =>
+    icons.map((icon) => getComputedStyle(icon).strokeDasharray),
+  );
+  expect(new Set(patterns).size).toBe(3);
+  const linePatterns = () =>
+    lines.evaluateAll((curves) => curves.map((curve) => getComputedStyle(curve).strokeDasharray));
+  await expect.poll(linePatterns).toEqual(patterns);
+});

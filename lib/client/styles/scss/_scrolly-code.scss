@@ -1,35 +1,34 @@
+@use "variables" as *;
+
 .scrolly-code {
   margin: 2rem 0;
 
   &__navigation {
     display: grid;
     align-self: start;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
+    box-shadow: inset 1px 0 var(--color-border-light);
 
     button {
-      padding: 0.75rem 0.5rem;
-      padding-left: 0.75rem;
+      padding: 0.75rem;
       border: 0;
-      border-left: 2px solid var(--color-border-light);
       background: transparent;
       color: var(--color-text-primary);
-      font: inherit;
-      font-size: 0.875rem;
+      font-family: var(--font-mono, monospace);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-relaxed);
       text-align: left;
+      overflow-wrap: anywhere;
       cursor: pointer;
 
       &[aria-pressed="true"] {
-        border-left-width: 4px;
-        padding-left: calc(0.75rem - 2px);
-        border-color: var(--code-highlight-border);
+        box-shadow: inset 1px 0 var(--code-highlight-border);
         background: var(--code-highlight-bg);
         color: var(--code-highlight-border);
-        font-weight: 600;
+        font-weight: var(--font-weight-bold);
       }
 
-      &:hover {
-        color: var(--code-highlight-border);
+      &:hover:not([aria-pressed="true"]) {
+        background: var(--code-language-bg);
       }
 
       &:focus-visible {
@@ -60,9 +59,13 @@
     position: sticky;
     top: 7rem;
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-columns: 8rem minmax(0, 1fr);
     align-items: start;
-    gap: 1rem;
+    row-gap: 1rem;
+
+    @media (600px <= width < $width-small) {
+      top: 8.5rem;
+    }
   }
 
   &__content {
