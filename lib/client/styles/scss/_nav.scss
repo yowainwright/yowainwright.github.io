@@ -37,6 +37,10 @@
     flex: 1 0 3.5em;
     min-width: 0;
     position: relative;
+  }
+
+  &__links,
+  &__items {
     font-size: var(--font-size-large);
     font-weight: var(--font-weight-medium);
     white-space: nowrap;
@@ -68,6 +72,23 @@
     padding: $m-xs;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  // Projects groups the links and actions in a wrapper and has no More menu.
+  &__links-wrapper {
+    display: contents;
+  }
+
+  @media (max-width: $width-default) {
+    &__links-wrapper > &__items,
+    &__container > &__items {
+      order: 1;
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 $m-sm;
+      font-size: clamp(1rem, 5vw, var(--font-size-large));
+    }
   }
 
   &__link,

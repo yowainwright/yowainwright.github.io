@@ -2,12 +2,14 @@
 
 .post {
   &__content {
-    --color-link-primary: var(--color-text-secondary);
-    --color-link-visited: var(--color-text-secondary);
-    --color-link-hover: var(--color-text-secondary);
+    a:any-link {
+      color: var(--color-text-primary);
+      text-decoration: underline 1px;
+      text-underline-offset: 0.12em;
 
-    a {
-      color: var(--color-link-primary);
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
     }
 
     img {
