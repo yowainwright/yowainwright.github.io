@@ -11,8 +11,9 @@ body {
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-base);
   text-size-adjust: 100%;
+  background-color: var(--color-bg-primary);
+
   &.js-is-darkmode {
-    background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
   }
 }

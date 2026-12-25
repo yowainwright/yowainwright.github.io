@@ -1,20 +1,31 @@
 .info-block {
-  position: relative;
-  background: transparent;
-  margin: 1.5rem 0;
-  padding: 4.5rem 1rem 2.5rem;
+  $rule: 0.5px solid var(--color-border-default);
+
+  display: grid;
+  grid-template-columns: auto minmax(1.5rem, 1fr);
+  margin: 3rem 0;
+
+  &::after {
+    content: "";
+    grid-area: 1 / 2;
+    border-bottom: $rule;
+  }
 
   h4 {
-    position: absolute;
-    top: 0;
-    left: 0;
     margin: 0;
-    padding: 0.625rem 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--code-highlight-border);
-    color: var(--color-text-inverse);
+    padding: 1rem clamp(0.875rem, 4vw, 1.5rem) 1rem 0;
+    border-top: $rule;
+    border-right: $rule;
+    background: var(--color-bg-primary);
     font-size: 0.875rem;
     line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  &__content {
+    grid-column: 1 / -1;
+    padding: 2.5rem 1.5rem;
+    border-bottom: $rule;
   }
 
   p {

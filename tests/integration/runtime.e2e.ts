@@ -114,17 +114,69 @@ test("renders charts and code-copy portals in MDX", async ({ page }) => {
   await expect(page.locator(".post__giscus")).toHaveCount(1);
 });
 
-test("places walkthrough tabs flush against the code and matches its text", async ({ page }) => {
+function measureQuestionsBlock(block: Element) {
+  const heading = block.querySelector("h4");
+  if (!heading) throw new Error("Missing questions heading");
+  const text = document.createRange();
+  text.selectNodeContents(heading);
+  const lines = text.getClientRects().length;
+  const { left, right } = block.getBoundingClientRect();
+  const { right: titleRight, height: titleHeight } = heading.getBoundingClientRect();
+  const style = getComputedStyle(block, "::after");
+  const { borderBottom } = style;
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height) + parseFloat(style.borderBottomWidth);
+  const remainingWidth = right - titleRight;
+  const overflow = block.scrollWidth - block.clientWidth;
+  const rule = { borderBottom, width, height };
+  const layout = { lines, left, right, overflow, titleHeight, remainingWidth, rule };
+  return layout;
+}
+
+test("keeps the questions block rule beside the heading when it wraps", async ({ page }) => {
+  const width = 320;
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/why-pastoralist/");
+  await page.evaluate(() => document.fonts.ready);
+  const block = page.locator(".info-block:visible");
+  const heading = block.getByRole("heading");
+  const content = block.locator(".info-block__content");
+  const layout = await block.evaluate(measureQuestionsBlock);
+  expect(layout.lines).toBeGreaterThan(1);
+  expect(layout.left).toBeGreaterThanOrEqual(0);
+  expect(layout.right).toBeLessThanOrEqual(width);
+  expect(layout.overflow).toBe(0);
+  expect(layout.rule.width).toBeGreaterThan(0);
+  expect(layout.rule.width).toBeCloseTo(layout.remainingWidth);
+  expect(layout.rule.height).toBeCloseTo(layout.titleHeight);
+  await expect(heading).toHaveCSS("border-right-style", "solid");
+  await expect(heading).toHaveCSS("border-bottom-style", "none");
+  await expect(content).toHaveCSS("border-top-style", "none");
+  await expect(heading).toHaveCSS("border-right", layout.rule.borderBottom);
+  await expect(content).toHaveCSS("border-bottom", layout.rule.borderBottom);
+});
+
+test("keeps the walkthrough tabs the same size across examples", async ({ page }) => {
+  await page.goto("/why-pastoralist/");
+  const tabs = page.locator(".scrolly-code__navigation button");
+  await expect(tabs.first()).toBeVisible();
+  const sizes = await tabs.evaluateAll((buttons) =>
+    buttons.map((button) => [button.clientWidth, button.clientHeight]),
+  );
+  expect(sizes).toEqual(Array(sizes.length).fill(sizes[0]));
+});
+
+test("places smaller walkthrough tabs flush against the code", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/why-pastoralist/");
   const walk = page.locator('.scrolly-code[aria-label="Why Are These Overrides Here?"]');
   const line = walk.locator(".line").first();
   const step = walk.getByRole("button", { name: "axios", exact: true });
-  const size = await line.evaluate((element) => getComputedStyle(element).fontSize);
   const family = await line.evaluate((element) => getComputedStyle(element).fontFamily);
-  await expect(step).toHaveCSS("font-size", size);
+  await expect(step).toHaveCSS("font-size", "14px");
   await expect(step).toHaveCSS("font-family", family);
   const content = walk.locator(".scrolly-code__content");
+  await expect(content).toHaveCSS("border-top-left-radius", "0px");
   const tabRight = await step.evaluate((tab) => tab.getBoundingClientRect().right);
   const codeLeft = await content.evaluate((block) => block.getBoundingClientRect().left);
   expect(tabRight).toBe(codeLeft);
