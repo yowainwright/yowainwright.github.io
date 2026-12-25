@@ -12,7 +12,7 @@ export function InfoBlock({ title, children }: InfoBlockProps) {
   return (
     <aside className="info-block" aria-labelledby={titleId}>
       <h4 id={titleId}>{title}</h4>
-      {children}
+      <div className="info-block__content">{children}</div>
     </aside>
   );
 }
